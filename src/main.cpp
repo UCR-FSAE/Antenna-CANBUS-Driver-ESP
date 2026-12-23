@@ -8,6 +8,7 @@ elapsedMillis current_time_ms;
 void setup() {
     // initialize can - justin
     // initialize telemetry serial - justin
+    telemetry_init();
     // initialize buzzer
 }
 
