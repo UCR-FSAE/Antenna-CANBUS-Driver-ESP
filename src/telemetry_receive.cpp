@@ -5,8 +5,6 @@ constexpr int ESP32TX = 43; // will be connected to pin3/DIN on XBee
 constexpr int ESP32RX = 44; // will be connected to pin2/DOUT on XBee
 constexpr int XBEE_BAUD = 9600;
 
-// page 180
-constexpr uint8_t START_DELIMITER = 0x7E;
 // page 216
 constexpr uint8_t RECEIVE_PACKET = 0x90;
 
@@ -14,7 +12,7 @@ constexpr uint8_t RECEIVE_PACKET = 0x90;
 constexpr uint8_t LOGGING_COMMAND = 0x67;
 
 // MUST CHANGE!!!!!!!!
-constexpr uint64_t PIT_ADDRESS = 0x0101010101010101;
+constexpr uint64_t ADDRESS_OF_CAR_XBEE = 0x0101010101010101;
 
 // page 95 maximum payload
 constexpr uint16_t MAX_FRAME_SIZE = 256;
@@ -29,18 +27,19 @@ enum class ReceiveState {
 
 static ReceiveState state = ReceiveState::WAIT;
 
-static uint32_t frameLength = 0;
+static uint16_t frameLength = 0;
 static uint16_t frameIndex = 0;
 static uint8_t frameData[MAX_FRAME_SIZE];
 static uint8_t checksum = 0;
-static uint64_t lastByteTime = 0;
+static uint32_t lastByteTime = 0;
+
 
 void telemetry_init() { 
     Serial1.begin(
         XBEE_BAUD,
         SERIAL_8N1,
         ESP32RX,
-        ESP32EX
+        ESP32TX
     );
 
     state = ReceiveState::WAIT;
@@ -57,7 +56,14 @@ bool telemetry_read_logging_command(bool &start) {
 
     while (Serial1.available() > 0) {
 
-        uint8_t byte = Serial1.read();
+        int received = Serial1.read();
+
+        // this shouldn't be necessary since we are already checcking "Serial1.available() > 0" but just for double safety
+        if (received < 0) {
+            break;
+        }
+
+        uint8_t byte = (uint8_t)received;
         lastByteTime = millis();
 
         switch (state) {
@@ -85,7 +91,7 @@ bool telemetry_read_logging_command(bool &start) {
 
             case ReceiveState::LENGTH_LSB:
 
-                frameLength |= byte; // logical or to the frame length
+                frameLength |= byte; // bitwise OR to the frame length
 
                 // this if statement should never hit unless the message got corrupted
                 if (frameLength == 0 ||
@@ -112,7 +118,7 @@ bool telemetry_read_logging_command(bool &start) {
 
                 break;
 
-            case ReceiveState::CHECKSUM:
+            case ReceiveState::CHECKSUM: {
 
                 state = ReceiveState::WAIT;
 
@@ -144,7 +150,7 @@ bool telemetry_read_logging_command(bool &start) {
 
                 // make sure addresses match
                 // since some other team could try to sabbatoge us
-                if (source != PIT_ADDRESS) {
+                if (source != ADDRESS_OF_CAR_XBEE) {
                     break;
                 }
 
@@ -167,6 +173,7 @@ bool telemetry_read_logging_command(bool &start) {
                 }
 
                 break;
+            }
         }
     }
 

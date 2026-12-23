@@ -30,6 +30,19 @@ void loop() {
     }
 
     // once per second && can.update == true { telemetry.send(can_info) } - justin
+    // the only things that we are missing is checking if CAN actually did update
+    // then we would have to change the values of inverter, speed, and bms 
+    // before calling send_inverter_data(), send_car_speed(), and send_bms_data()
+    // another node:
+    // if we need to send more or less than 3 bytes of data for the (inverter OR bms) then
+    // (send_inverter_data() AND inverter) OR (send_bms_data() AND bms) need to be updated
+    if (current_time_ms >= 1000) {
+        send_inverter_data();
+        send_car_speed();
+        send_bms_data();
+
+        current_time_ms = 0
+    }
 
     // buzzer stuff
 }
