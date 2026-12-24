@@ -10,6 +10,22 @@ constexpr uint8_t INVERTER_DATA = 0x01;
 constexpr uint8_t CAR_SPEED_DATA = 0x02;
 constexpr uint8_t BMS_DATA = 0x03;
 
+struct InverterData {
+    uint16_t value1;
+    uint16_t value2;
+    uint16_t value3;
+};
+
+struct BMSData {
+    uint16_t value1;
+    uint16_t value2;
+    uint16_t value3;
+};
+
+extern InverterData inverter;
+extern BMSData bms;
+extern uint16_t carSpeed;
+
 void telemetry_init();
 
 bool telemetry_read_logging_command(bool &start);

@@ -13,23 +13,11 @@ constexpr uint8_t TRANSMIT_OPTIONS = 0x00;
 // Maximum outgoing RF payload supported by our code
 constexpr uint16_t MAX_PAYLOAD_SIZE = 64;
 
-struct InverterData {
-    uint16_t value1;
-    uint16_t value2;
-    uint16_t value3;
-};
+InverterData inverter = {};
 
-struct BMSData {
-    uint16_t value1;
-    uint16_t value2;
-    uint16_t value3;
-};
+BMSData bms = {};
 
-static InverterData inverter = {};
-
-static BMSData bms = {};
-
-static uint16_t carSpeed = 0;
+uint16_t carSpeed = 0;
 
 
 void telemetry_send(const uint8_t* payload,
