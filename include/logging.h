@@ -1,7 +1,8 @@
 #pragma once
-#include <Arduino.h>
 
 void can_init();
+
+void can_update();
 
 void start_logging();
 

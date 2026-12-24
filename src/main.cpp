@@ -1,22 +1,20 @@
-#include <Arduino.h>
 #include <elapsedMillis.h>
 #include "telemetry.h"
 #include "logging.h"
+#include "buzzer.h"
 
 // current_time_ms is always an up-to-date variable storing the elapsed time since startup in milliseconds
 elapsedMillis current_time_ms;
 
 void setup() {
-    // initialize can - justin
     can_init();
-    // initialize telemetry serial - justin
     telemetry_init();
-    // initialize buzzer
+    buzzer_init();
 }
 
 void loop() {
     // if can.update { update can values }
-    // if telemetry.update { update telemetry value} - justin
+    can_update();
 
     // if telemetry says "tell daq to log" { can.send(log) } - justin
     bool start; // true means START logging ; false mean STOP logging
@@ -41,8 +39,11 @@ void loop() {
         send_car_speed();
         send_bms_data();
 
-        current_time_ms = 0
+        current_time_ms = 0;
     }
 
     // buzzer stuff
+    if (!vcu_buzzer_command) {
+        buzz_for_seconds(2, current_time_ms);
+    }
 }
